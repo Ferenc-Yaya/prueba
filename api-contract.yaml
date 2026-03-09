@@ -1,0 +1,136 @@
+openapi: 3.0.3
+info:
+  title: Salud Total API
+  version: 1.0.0
+  description: API para gestión de citas médicas
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /pacientes:
+    post:
+      summary: Registrar paciente
+      operationId: registrarPaciente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PacienteRequest'
+      responses:
+        '201':
+          description: Paciente registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PacienteResponse'
+
+  /citas:
+    post:
+      summary: Agendar cita
+      operationId: agendarCita
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CitaRequest'
+      responses:
+        '201':
+          description: Cita agendada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CitaResponse'
+
+  /citas/medico/{medicoId}:
+    get:
+      summary: Ver agenda del médico
+      operationId: getAgendaMedico
+      parameters:
+        - name: medicoId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Lista de citas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CitaResponse'
+
+  /citas/{citaId}/cancelar:
+    patch:
+      summary: Cancelar cita
+      operationId: cancelarCita
+      parameters:
+        - name: citaId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Cita cancelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CitaResponse'
+
+components:
+  schemas:
+    PacienteRequest:
+      type: object
+      required: [nombre, dni, telefono]
+      properties:
+        nombre:
+          type: string
+        dni:
+          type: string
+        telefono:
+          type: string
+
+    PacienteResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        dni:
+          type: string
+        telefono:
+          type: string
+
+    CitaRequest:
+      type: object
+      required: [pacienteId, medicoId, fecha]
+      properties:
+        pacienteId:
+          type: integer
+        medicoId:
+          type: integer
+        fecha:
+          type: string
+          format: date-time
+
+    CitaResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+        pacienteId:
+          type: integer
+        medicoId:
+          type: integer
+        fecha:
+          type: string
+          format: date-time
+        estado:
+          type: string
+          enum: [AGENDADA, CANCELADA]
